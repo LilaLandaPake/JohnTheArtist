@@ -138,13 +138,29 @@ type Distancia = Float
 data Comanda   = Avança Distancia
                | Gira Angle
                | Comanda :#: Comanda
+               | Para 
+               deriving (Show, Eq) -- borrar luego 
+
 
 
 -- Problema 8
--- Pas de comandes a lines a pintar per GL graphics
+
 
 execute :: Comanda -> [Ln]
-execute c  =  undefined
+execute _ = []
+-- Pas de comandes a lines a pintar per GL graphics
+
+-- execute :: Comanda -> [Ln] --llista de lineas
+-- pattern matching
+-- avanza d es el parametro de entrada de ececutte 
+--execute (Avança d)  =   
+
+
+
+
+--execute (Gira a) =
+--execute (Commanda)=
+--execute (Para) =
 
 
 -- Rescales all points in a list of lines
@@ -177,5 +193,6 @@ instance Arbitrary Comanda where
     arbitrary  =  sized cmd
         where
           cmd n  |  n <= 0     =  oneof [liftM (Avança . abs) arbitrary,
-                                         liftM Gira arbitrary ]
+                                         liftM Gira arbitrary,
+                                         return Para]
                  |  otherwise  =  liftM2 (:#:) (cmd (n `div` 2)) (cmd (n `div`2))
