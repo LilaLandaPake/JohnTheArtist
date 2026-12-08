@@ -1,7 +1,12 @@
 module UdGraphic (
     Comanda(..),
     Distancia,
-    Angle
+    Angle,
+    Gramatica(..),
+    gram_triangle,
+    gram_hilbert,
+    gram_fletxa,
+    display
     )
     where
 
@@ -146,21 +151,26 @@ data Comanda   = Avança Distancia
 -- Problema 8
 
 
+rad :: Angle -> Float
+rad a = a * pi / 180
+
+-- si es un avanza entonces lo que debo de hacer es, tomar la poscion actual, y 
 execute :: Comanda -> [Ln]
-execute _ = []
--- Pas de comandes a lines a pintar per GL graphics
+execute c = linea
+            where (_,linea) = exe_aux c (Pnt 0 0, 0, negre) -- le paso el caso base el origen a la fucnion reruciva
 
--- execute :: Comanda -> [Ln] --llista de lineas
--- pattern matching
--- avanza d es el parametro de entrada de ececutte 
---execute (Avança d)  =   
+exe_aux :: Comanda -> (Pnt , Angle, Llapis) -> ((Pnt, Angle, Llapis), [Ln])
+exe_aux (Avança d) (p, ac, l) = (( p_final , ac, l) , [Ln l p p_final] ) -- origen de la linea final final de la linea por esos son dos puntos
+                                where p_final = p + Pnt (d * cos (rad ac)) (negate (d * sin (rad ac))) -- ocmo agarro solola primera coordenada del punto?
+-- angulo nuevo an angulo actua ac  
+exe_aux (Gira an) (p, ac, l) = ((p, ac+an,l), []) -- no dibujamos nadaaaa
+exe_aux Para est_act = (est_act,[])
+-- aquuiii ahora cuando hay comandas seguidas no quiero el mismo estado quier el nuevo. 
+exe_aux (c1 :#: c2 ) est = (est2, lineas1 ++ lineas2)
+                            where (est1, lineas1) = exe_aux c1 est   -- como agrego la nueva linea
+                                  (est2, lineas2) = exe_aux c2 est1
 
 
-
-
---execute (Gira a) =
---execute (Commanda)=
---execute (Para) =
 
 
 -- Rescales all points in a list of lines
@@ -181,6 +191,20 @@ rescale lines | points == [] = []
   swap (Pnt x y)  =  Pnt y x
 
 
+
+data Gramatica = Gramatica Angle String [(Char, String)]
+
+gram_triangle :: Gramatica
+gram_triangle = Gramatica 90 "+f" [('f', "f+f-f-f+f")]
+
+gram_hilbert :: Gramatica
+gram_hilbert = Gramatica 90 "l" [('l', "+rf-lfl-fr+"), ('r', "-lf+rfr+fl-")]
+
+gram_fletxa :: Gramatica
+gram_fletxa = Gramatica 60 "f" [('f', "g+f+g"), ('g', "f-g-f")]
+
+
+
 -- Generators for QuickCheck
 
 instance Arbitrary Llapis where
@@ -196,3 +220,4 @@ instance Arbitrary Comanda where
                                          liftM Gira arbitrary,
                                          return Para]
                  |  otherwise  =  liftM2 (:#:) (cmd (n `div` 2)) (cmd (n `div`2))
+
