@@ -6,6 +6,8 @@ module UdGraphic (
     gram_triangle,
     gram_hilbert,
     gram_fletxa,
+    gram_fulla,
+    gram_branca,
     display
     )
     where
@@ -144,7 +146,8 @@ data Comanda   = Avança Distancia
                | Gira Angle
                | Comanda :#: Comanda
                | Para 
-               deriving (Show, Eq) -- borrar luego 
+               | Branca Comanda
+               deriving (Show, Eq) -- para ver lo y probar que ca bien
 
 
 
@@ -171,6 +174,9 @@ exe_aux (c1 :#: c2 ) est = (est2, lineas1 ++ lineas2)
                                   (est2, lineas2) = exe_aux c2 est1
 
 
+-- el estado actualdebranca debe regreaar al princiopo
+exe_aux (Branca p) est_act = (est_act, l)
+                             where (_, l) = exe_aux p est_act
 
 
 -- Rescales all points in a list of lines
@@ -203,7 +209,11 @@ gram_hilbert = Gramatica 90 "l" [('l', "+rf-lfl-fr+"), ('r', "-lf+rfr+fl-")]
 gram_fletxa :: Gramatica
 gram_fletxa = Gramatica 60 "f" [('f', "g+f+g"), ('g', "f-g-f")]
 
+gram_fulla :: Gramatica
+gram_fulla = Gramatica 45 "f" [('f', "g[-f][+f][gf]"), ('g', "gg")]
 
+gram_branca :: Gramatica
+gram_branca = Gramatica 22.5 "g" [('g', "f-[[g]+g]+f[+fg]-g"), ('f', "ff")]
 
 -- Generators for QuickCheck
 

@@ -46,7 +46,6 @@ copia 0 c = Para
 copia 1 c = c :#: (copia 0 c)
 copia n c = (copia (n-1) c ) :#: c
 
-
 -- Problema 5
 
 pentagon :: Distancia -> Comanda
@@ -135,19 +134,41 @@ trad_recur _ [] = Para
 trad_recur a ('f' : xs) = Avança 10 :#: trad_recur a xs
 trad_recur a ( '+' : xs ) = Gira (-a) :#: trad_recur a xs -- antihorrio
 trad_recur a ( '-' : xs ) = Gira a :#: trad_recur a xs
+trad_recur a ('g' : xs) = Avança 10 :#: trad_recur a xs
 
 -- otra gramatica
+
+-- como tratar los diferentes simbolos de fulla
+trad_recur a ('[' : xs ) = Branca (trad_recur a dentro) :#: trad_recur a fuera
+                           where (dentro, fuera) = particiones xs
 
 trad_recur a ( _ : xs ) = trad_recur a xs
 
 
+particiones :: String -> (String, String)
+particiones t = parte_aux 0 t     
 
+
+-- el problema es que es lo qye hay detro. 
+parte_aux :: Int -> String -> (String, String)
+parte_aux _ []         = ([], [])
+parte_aux 0 (']' : xs) = ([], xs)
+
+--n-1 un nuvel dentro de donde esto
+parte_aux n (']' : xs) = (']': dentro, fuera)
+                        where (dentro, fuera) = parte_aux (n-1) xs
+--un nuevo nivel que se abre
+parte_aux n ('[' : xs) = ('[': dentro , fuera)
+                         where (dentro ,fuera) = parte_aux (n+1) xs
+
+parte_aux n (x : xs)   = ((x:dentro), fuera)
+                         where (dentro, fuera) = parte_aux n xs 
 
 
 -- Problema 11
 
 fulla :: Int -> Comanda
-fulla = undefined
+fulla n = dibuixa gram_fulla n 
 
 -- Problema 12
 
@@ -162,4 +183,4 @@ fletxa n = dibuixa gram_fletxa n
 -- Problema 14
 
 branca :: Int -> Comanda
-branca = undefined
+branca n = dibuixa gram_branca n 
